@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Theorem 5.1: Plate Animation</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--tx:#1c1c1a;--mut:#6b6b66;--bd:#dcdcd6;--z:#f2b84b;--zt:#4a3000;--a:#5b9bf0;--at:#06264d;--x:#e8685a;--xt:#4a0d06;--ok:#1f8f4e;--no:#c93a3a;--acc:#3b5bdb;--ph:26px;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161615;--card:#212120;--tx:#ececE8;--mut:#9a9a93;--bd:#3a3a37;--z:#d9a23a;--zt:#2a1b00;--a:#4a86d8;--at:#fff;--x:#d8584a;--xt:#fff;--ok:#4cc27d;--no:#ee6b6b;--acc:#7f9bff}}
+:root[data-theme="dark"]{--bg:#161615;--card:#212120;--tx:#ececE8;--mut:#9a9a93;--bd:#3a3a37;--z:#d9a23a;--zt:#2a1b00;--a:#4a86d8;--at:#fff;--x:#d8584a;--xt:#fff;--ok:#4cc27d;--no:#ee6b6b;--acc:#7f9bff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:880px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:7px 12px;border-radius:8px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+input{font:inherit;width:110px;padding:7px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.m{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.m h2{font-size:15px;margin:0 0 8px}
+.bad h2{color:var(--no)}.good h2{color:var(--ok)}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.badge{background:var(--bg);border:1px solid var(--bd);border-radius:999px;padding:2px 10px;font-weight:600}
+.tape{display:flex;gap:4px;margin-bottom:8px;min-height:32px;align-items:center}
+.ch{width:28px;height:30px;border:1px solid var(--bd);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.ch.done{opacity:.35}.ch.cur{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.stackbox{position:relative;height:190px;border:2px solid var(--bd);border-top:none;border-radius:0 0 10px 10px;display:flex;flex-direction:column-reverse;gap:3px;padding:4px;margin:0 auto 8px;width:150px;background:var(--bg)}
+.pl{height:var(--ph);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.pl.Z{background:var(--z);color:var(--zt)}.pl.A{background:var(--a);color:var(--at)}.pl.X{background:var(--x);color:var(--xt)}
+.pl.drop{animation:drop .45s ease-out}
+@keyframes drop{from{transform:translateY(-90px);opacity:0}to{transform:none;opacity:1}}
+.ghost{position:absolute;left:4px;right:4px;animation:out .6s ease-in forwards;pointer-events:none}
+@keyframes out{to{transform:translateY(-90px);opacity:0}}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-style:italic}
+.rule{font-weight:700;color:var(--acc)}
+.msg{min-height:48px}
+.res{margin-top:6px;padding:8px;border-radius:8px;font-weight:700;text-align:center}
+.res.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.res.no{background:color-mix(in srgb,var(--no) 18%,transparent);color:var(--no)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:13px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:14px;height:14px;border-radius:4px;display:inline-block}
+button{min-height:44px;touch-action:manipulation}
+input{font-size:16px;min-height:44px}
+#presets{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+#presets button{flex:none;min-width:52px}
+.ctl{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--bd);margin-top:12px;z-index:5}
+.ctl button{flex:1;padding:10px 6px;font-weight:600}
+#next{background:var(--acc);color:#fff;border-color:var(--acc)}
+#next:disabled{background:var(--card);color:var(--tx);border-color:var(--bd)}
+@media(min-width:641px) and (max-width:1100px){:root{--ph:30px}body{font-size:16px;padding:20px}.stackbox{height:230px;width:190px}.pl{font-size:17px}.ch{width:34px;height:36px}.msg{min-height:64px}}
+@media(max-width:640px){:root{--ph:22px}body{padding:10px}h1{font-size:18px}.sub{font-size:14px}.grid{gap:8px}.m{padding:8px}.m h2{font-size:13px}.row{font-size:13px}.stackbox{width:100%;max-width:130px;height:160px}.pl{font-size:13px}.msg{font-size:13px;min-height:92px}.ch{width:22px;height:26px;font-size:13px}.tape{flex-wrap:wrap}.res{font-size:12px;padding:6px}.legend{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Theorem 5.1: Plate Animation</h1>
+<p class="sub">Both machines get the same input. Press <b>Next</b> and watch the stack. Try <b>1</b> to see why X₀ is needed.</p>
+<div class="bar" id="presets"></div>
+<div class="bar">
+<input id="custom" placeholder="custom: 0011" maxlength="12" inputmode="numeric">
+<button id="go">Use</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="legend">
+<span><i class="dot" style="background:var(--z)"></i>Z₀ = M₂’s floor</span>
+<span><i class="dot" style="background:var(--a)"></i>A = count of 0s</span>
+<span><i class="dot" style="background:var(--x)"></i>X₀ = second floor (the lock)</span>
+</div>
+<div class="ctl">
+<button id="back">◀ Back</button>
+<button id="next">Next ▶</button>
+<button id="play">▶ Auto</button>
+<button id="reset">Reset</button>
+</div>
+</div>
+<script>
+const PRE=["1","01","0011","001","011"];
+let inp="1",k=0,timer=null,runs=[],prev=[null,null];
+
+function sim(s,x){
+  let st=x?"q0′":"q0",i=0,stack=x?["X₀"]:["Z₀"];
+  const out=[];
+  const P=(rule,msg)=>out.push({st,i,stack:[...stack],rule,msg});
+  P("Start",x?"Stack holds only X₀. We are in the new start state q0′.":"Stack holds only Z₀. We are in q0.");
+  if(x){stack.pop();stack.push("X₀","Z₀");st="q0";P("Rule 1","Put Z₀ on top of X₀, then go to q0.");}
+  for(let g=0;g<300;g++){
+    const t=stack[stack.length-1],c=s[i];
+    if(t===undefined)break;
+    if(st==="q0"&&c==="0"&&t==="Z₀"){stack.push("A");i++;P("#1","Read 0, Z₀ is on top: push an A.");}
+    else if(st==="q0"&&c==="0"&&t==="A"){stack.push("A");i++;P("#2","Read 0, A is on top: push another A.");}
+    else if(st==="q0"&&c==="1"&&t==="A"){stack.pop();st="q1";i++;P("#3","Read 1, A is on top: pop the A, move to q1.");}
+    else if(st==="q1"&&c==="1"&&t==="A"){stack.pop();i++;P("#4","Read 1, A is on top: pop the A.");}
+    else if(st==="q1"&&t==="Z₀"){st="q2";P("#5","Only the floor is left: move to q2 (FINAL).");}
+    else if(st==="q0"&&c==="1"&&t==="Z₀"){stack.pop();st="q3";i++;P("#6","Read 1 but Z₀ is already on top: pop Z₀, move to q3 (not final).");}
+    else if(st==="q2"){const r=stack.pop();st="qₑ";P("Rule 3","Final state reached! Go to the eraser room qₑ and pop "+r+".");}
+    else if(st==="qₑ"){const r=stack.pop();P("Rule 4","In qₑ: pop "+r+".");}
+    else break;
+  }
+  const ok=i===s.length&&stack.length===0;
+  let why;
+  if(ok)why="Input fully read and stack empty.";
+  else if(stack.length>0)why="Plates left on the stack ("+stack.join(", ")+") and no legal move.";
+  else why="Stack is empty but input is left over.";
+  P(ok?"ACCEPT":"REJECT",why);
+  out[out.length-1].verdict=ok;
+  return out;
+}
+
+function build(){
+  const cfg=[["bad","M₂ alone, no X₀ (wrong)"],["good","M₁ with X₀ (correct)"]];
+  document.getElementById("grid").innerHTML=cfg.map((c,n)=>`<div class="m ${c[0]}"><h2>${c[1]}</h2>
+  <div class="row"><span>State:</span><span class="badge" id="st${n}"></span></div>
+  <div class="tape" id="tp${n}"></div>
+  <div class="stackbox" id="sb${n}"></div>
+  <div class="msg"><span class="rule" id="ru${n}"></span> <span id="ms${n}"></span></div>
+  <div id="rs${n}"></div></div>`).join("");
+}
+
+function setInput(s){
+  inp=s;k=0;stop();prev=[null,null];
+  runs=[sim(s,false),sim(s,true)];
+  [...document.querySelectorAll("#presets button")].forEach(b=>b.classList.toggle("on",b.dataset.v===s));
+  render();
+}
+const maxK=()=>Math.max(runs[0].length,runs[1].length)-1;
+
+function render(){
+  runs.forEach((r,n)=>{
+    const d=r[Math.min(k,r.length-1)];
+    document.getElementById("st"+n).textContent=d.st;
+    document.getElementById("tp"+n).innerHTML=(inp===""?"<i>(no input)</i>":[...inp].map((ch,j)=>`<div class="ch ${j<d.i?"done":j===d.i?"cur":""}">${ch}</div>`).join(""));
+    const sb=document.getElementById("sb"+n);
+    const p=prev[n];
+    const cls=t=>t==="Z₀"?"Z":t==="A"?"A":"X";
+    sb.innerHTML=d.stack.map((t,j)=>`<div class="pl ${cls(t)}${p&&d.stack.length>p.length&&j===d.stack.length-1?" drop":""}">${t}</div>`).join("")+(d.stack.length===0?'<div class="empty">EMPTY</div>':"");
+    if(p&&d.stack.length<p.length){
+      const t=p[p.length-1],g=document.createElement("div");
+      g.className="pl ghost "+cls(t);g.textContent=t;g.style.bottom=(4+(p.length-1)*((parseFloat(getComputedStyle(sb).getPropertyValue("--ph"))||26)+3))+"px";sb.appendChild(g);
+    }
+    prev[n]=d.stack;
+    document.getElementById("ru"+n).textContent=d.rule+":";
+    document.getElementById("ms"+n).textContent=d.msg;
+    document.getElementById("rs"+n).innerHTML=d.verdict===undefined?"":`<div class="res ${d.verdict?"ok":"no"}">${d.verdict?"ACCEPTED by empty stack":"REJECTED"}</div>`;
+  });
+  document.getElementById("back").disabled=k<=0;
+  document.getElementById("next").disabled=k>=maxK();
+}
+function next(){if(k<maxK()){k++;render();}else stop();}
+function back(){if(k>0){k--;prev=[null,null];render();}}
+function stop(){clearInterval(timer);timer=null;document.getElementById("play").textContent="▶ Auto";}
+function play(){
+  if(timer){stop();return;}
+  if(k>=maxK())k=0,prev=[null,null],render();
+  document.getElementById("play").textContent="⏸ Pause";
+  timer=setInterval(next,1100);
+}
+
+build();
+document.getElementById("presets").innerHTML=PRE.map(v=>`<button data-v="${v}">${v}</button>`).join("");
+document.getElementById("presets").onclick=e=>{if(e.target.dataset.v)setInput(e.target.dataset.v)};
+document.getElementById("next").onclick=()=>{stop();next();};
+document.getElementById("back").onclick=()=>{stop();back();};
+document.getElementById("play").onclick=play;
+document.getElementById("reset").onclick=()=>setInput(inp);
+document.getElementById("go").onclick=()=>{const v=document.getElementById("custom").value.replace(/[^01]/g,"");if(v)setInput(v);};
+setInput("1");
+</script>
+</body>
+</html>
