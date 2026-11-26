@@ -90,6 +90,7 @@ function sim(s,x){
   const out=[];
   const P=(rule,msg)=>out.push({st,i,stack:[...stack],rule,msg});
   P("Start",x?"Stack holds only X₀. We are in the new start state q0′.":"Stack holds only Z₀. We are in q0.");
+  if(!x)P("Wait","Nothing to do here. The other machine is doing its Rule 1 setup. This one already starts with Z₀.");
   if(x){stack.pop();stack.push("X₀","Z₀");st="q0";P("Rule 1","Put Z₀ on top of X₀, then go to q0.");}
   for(let g=0;g<300;g++){
     const t=stack[stack.length-1],c=s[i];
@@ -124,9 +125,12 @@ function build(){
   <div id="rs${n}"></div></div>`).join("");
 }
 
+function align(a,b){
+  while(a.length<b.length){const v=a.pop(),l=a[a.length-1];a.push({st:l.st,i:l.i,stack:[...l.stack],rule:"Wait",msg:"Nothing left to pop here. Waiting for the other machine."});a.push(v);}
+}
 function setInput(s){
   inp=s;k=0;stop();prev=[null,null];
-  runs=[sim(s,false),sim(s,true)];
+  runs=[sim(s,false),sim(s,true)];align(runs[0],runs[1]);align(runs[1],runs[0]);
   [...document.querySelectorAll("#presets button")].forEach(b=>b.classList.toggle("on",b.dataset.v===s));
   render();
 }
